@@ -1,0 +1,2725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>BagCheck — Gen-Z P&amp;L, Stash &amp; Vibe Tracker</title>
+<style>
+  :root {
+    --bg: #0B0714;
+    --card: #161026;
+    --card-2: #1E1635;
+    --border: #2E234A;
+    --text: #F8FAFC;
+    --muted: #A197BD;
+    --lime: #A3E635;
+    --coral: #FB7185;
+    --yellow: #FACC15;
+    --sky: #38BDF8;
+    --lavender: #A78BFA;
+    --ink: #07050A;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(163, 230, 53, 0.16) 0%, transparent 38%),
+      radial-gradient(circle at 88% 12%, rgba(167, 139, 250, 0.2) 0%, transparent 40%),
+      radial-gradient(circle at 50% 88%, rgba(251, 113, 133, 0.14) 0%, transparent 42%),
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    background-attachment: fixed;
+  }
+
+  .app-shell {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: max(14px, env(safe-area-inset-top)) 14px calc(108px + env(safe-area-inset-bottom)) 14px;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    background: rgba(22, 16, 38, 0.92);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    box-shadow: 4px 4px 0 #000;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--lime);
+    color: var(--ink);
+    border: 2px solid #000;
+    box-shadow: 2px 2px 0 #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+
+  .brand-sub {
+    margin: 0;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .date-pill {
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--card-2);
+    border: 2px solid var(--lavender);
+    color: var(--lavender);
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Pages */
+  .page {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .page.active {
+    display: flex;
+  }
+
+  /* Cards */
+  .card {
+    background: rgba(22, 16, 38, 0.94);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 14px;
+    box-shadow: 4px 4px 0 #000;
+  }
+
+  .card-lime { border-color: rgba(163, 230, 53, 0.55); }
+  .card-coral { border-color: rgba(251, 113, 133, 0.55); }
+  .card-sky { border-color: rgba(56, 189, 248, 0.55); }
+  .card-yellow { border-color: rgba(250, 204, 21, 0.55); }
+  .card-lavender { border-color: rgba(167, 139, 250, 0.55); }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+
+  .sticker {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border: 2px solid #000;
+    color: var(--ink);
+    background: var(--yellow);
+    white-space: nowrap;
+  }
+  .sticker-lime { background: var(--lime); }
+  .sticker-coral { background: var(--coral); }
+  .sticker-sky { background: var(--sky); }
+  .sticker-lavender { background: var(--lavender); }
+
+  /* Grids */
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Summary Mini Cards */
+  .mini-stat {
+    background: rgba(22, 16, 38, 0.96);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 8px;
+    box-shadow: 3px 3px 0 #000;
+    min-width: 0;
+  }
+  .mini-stat .k {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .mini-stat .v {
+    font-size: 14px;
+    font-weight: 900;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .c-lime { color: var(--lime); }
+  .c-coral { color: var(--coral); }
+  .c-yellow { color: var(--yellow); }
+  .c-sky { color: var(--sky); }
+  .c-lavender { color: var(--lavender); }
+  .c-muted { color: var(--muted); }
+
+  /* Labels & Inputs (iOS Safari Date Overflow Fixed) */
+  label {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  input, select {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 48px;
+    padding: 0 12px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: #0F0A1B;
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+  }
+
+  input::placeholder {
+    color: #6B6188;
+    font-weight: 600;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--lime);
+  }
+
+  input[type="date"] {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 48px;
+    -webkit-appearance: none;
+    line-height: 44px;
+  }
+
+  select {
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 16px) 20px, calc(100% - 11px) 20px;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 28px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 14px;
+    border: 2px solid #000;
+    box-shadow: 3px 3px 0 #000;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.08s ease;
+    width: 100%;
+  }
+
+  .btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #000;
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .btn-sm {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 11px;
+    border-radius: 10px;
+    width: auto;
+    box-shadow: 2px 2px 0 #000;
+  }
+
+  .btn-lime { background: var(--lime); color: var(--ink); }
+  .btn-coral { background: var(--coral); color: var(--ink); }
+  .btn-yellow { background: var(--yellow); color: var(--ink); }
+  .btn-sky { background: var(--sky); color: var(--ink); }
+  .btn-lavender { background: var(--lavender); color: var(--ink); }
+  .btn-dark { background: var(--card-2); color: #fff; border-color: var(--border); box-shadow: none; }
+  .btn-ghost { background: #0F0A1B; color: var(--muted); border-color: var(--border); box-shadow: none; }
+
+  /* Chips */
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip {
+    border: 2px solid var(--border);
+    background: #0F0A1B;
+    color: var(--muted);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .chip.active {
+    background: var(--yellow);
+    color: var(--ink);
+    border-color: #000;
+    box-shadow: 2px 2px 0 #000;
+  }
+
+  .chip-amt {
+    background: #1B1330;
+    color: var(--lime);
+    border-color: #36285C;
+  }
+
+  /* List Items */
+  .list-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: #0F0A1B;
+    border: 2px solid var(--border);
+  }
+
+  .item-left {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .item-title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .item-meta {
+    margin: 2px 0 0 0;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .item-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .del-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    border: 1.5px solid #3C2D5E;
+    background: #1B1330;
+    color: var(--coral);
+    font-weight: 900;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    background: #23193B;
+    color: var(--text);
+  }
+  .badge-lime { background: rgba(163,230,53,0.16); color: var(--lime); }
+  .badge-coral { background: rgba(251,113,133,0.16); color: var(--coral); }
+  .badge-sky { background: rgba(56,189,248,0.16); color: var(--sky); }
+  .badge-purple { background: rgba(167,139,250,0.2); color: var(--lavender); }
+  .badge-yellow { background: rgba(250,204,21,0.18); color: var(--yellow); }
+
+  /* Meter & Stacked Bar */
+  .bar-track {
+    width: 100%;
+    height: 14px;
+    background: #0F0A1B;
+    border: 2px solid #000;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+  }
+  .bar-seg {
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  /* Holdings Card */
+  .holding-card {
+    background: #0F0A1B;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .holding-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .holding-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .lot-drawer {
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* SIP Strip */
+  .sip-strip {
+    background: rgba(167, 139, 250, 0.14);
+    border: 2px solid var(--lavender);
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Hero Mood Card */
+  .hero-mood {
+    border: 2px solid #000;
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: 4px 4px 0 #000;
+    color: var(--ink);
+  }
+  .hero-mood .eyebrow {
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.78;
+  }
+  .hero-mood .big-val {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    margin: 4px 0;
+  }
+  .hero-mood .roast {
+    font-size: 13px;
+    font-weight: 800;
+    margin: 0;
+  }
+
+  .hidden { display: none !important; }
+
+  .empty-state {
+    text-align: center;
+    padding: 18px 10px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    border: 2px dashed var(--border);
+    border-radius: 14px;
+  }
+
+  /* Floating Pill Bottom Nav */
+  .nav-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    padding: 0 14px;
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  .nav-pill {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 452px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 6px;
+    background: rgba(22, 16, 38, 0.96);
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.65), 3px 3px 0 #000;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .nav-btn {
+    border: 2px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 9px 4px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .nav-btn.active {
+    background: var(--lime);
+    color: var(--ink);
+    border-color: #000;
+    box-shadow: 2px 2px 0 #000;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translate(-50%, -140%);
+    z-index: 100;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    opacity: 0;
+    pointer-events: none;
+    max-width: 90vw;
+  }
+  #toast.show {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+  #toast-inner {
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 2px solid #000;
+    box-shadow: 4px 4px 0 #000;
+    font-size: 12px;
+    font-weight: 900;
+    background: var(--yellow);
+    color: var(--ink);
+    text-align: center;
+  }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid #000;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 120;
+    animation: confettiFall 0.95s ease-out forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.6); opacity: 0; }
+  }
+
+  /* SVG Chart wrapper */
+  .chart-wrap {
+    width: 100%;
+    background: #0F0A1B;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 8px 6px 8px;
+  }
+</style>
+</head>
+<body>
+
+<div id="toast"><div id="toast-inner">Locked in!</div></div>
+
+<div class="app-shell">
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">B</div>
+      <div style="min-width:0;">
+        <h1 class="brand-title">BagCheck</h1>
+        <p class="brand-sub" id="mood-ticker">Tracking bags &amp; dodging Ls</p>
+      </div>
+    </div>
+    <div class="date-pill" id="header-date">Today</div>
+  </header>
+
+  <!-- ==================== TAB 1: SPEND ==================== -->
+  <section id="page-spend" class="page active">
+    <div class="grid-3">
+      <div class="mini-stat">
+        <div class="k">IN</div>
+        <div class="v c-lime num" id="spend-in">₹0</div>
+      </div>
+      <div class="mini-stat">
+        <div class="k">OUT</div>
+        <div class="v c-coral num" id="spend-out">₹0</div>
+      </div>
+      <div class="mini-stat">
+        <div class="k">NET</div>
+        <div class="v num" id="spend-net">₹0</div>
+      </div>
+    </div>
+
+    <div class="card card-lime">
+      <div class="card-head">
+        <h2 class="card-title">Log Spend / Bag</h2>
+        <span class="sticker sticker-yellow">IRL Money</span>
+      </div>
+
+      <div class="form-stack">
+        <div class="grid-2">
+          <button type="button" id="btn-tx-expense" class="btn btn-coral">💸 Expense</button>
+          <button type="button" id="btn-tx-income" class="btn btn-ghost">🤑 Income</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="tx-amount">Amount (₹)</label>
+            <input id="tx-amount" type="number" inputmode="decimal" placeholder="0" min="0" step="any" />
+          </div>
+          <div>
+            <label for="tx-date">Date</label>
+            <input id="tx-date" type="date" />
+          </div>
+        </div>
+
+        <div class="chip-row">
+          <button type="button" class="chip chip-amt" data-add-target="tx-amount" data-add-val="100">+₹100</button>
+          <button type="button" class="chip chip-amt" data-add-target="tx-amount" data-add-val="500">+₹500</button>
+          <button type="button" class="chip chip-amt" data-add-target="tx-amount" data-add-val="1000">+₹1K</button>
+          <button type="button" class="chip chip-amt" data-add-target="tx-amount" data-add-val="2500">+₹2.5K</button>
+        </div>
+
+        <div>
+          <label>Category</label>
+          <div id="tx-cat-pills" class="chip-row"></div>
+        </div>
+
+        <div>
+          <label for="tx-note">Note (optional)</label>
+          <input id="tx-note" type="text" placeholder="Iced latte, metro, impulse buy..." maxlength="60" />
+        </div>
+
+        <button type="button" id="btn-save-tx" class="btn btn-lime">Lock It In ✨</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Recent Moves</h2>
+        <span class="badge" id="tx-count">0 items</span>
+      </div>
+      <div id="tx-list" class="list-stack"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: RISK ==================== -->
+  <section id="page-risk" class="page">
+    <div class="grid-3">
+      <div class="mini-stat">
+        <div class="k">TRADING</div>
+        <div class="v num" id="risk-trading">₹0</div>
+      </div>
+      <div class="mini-stat">
+        <div class="k">BETTING</div>
+        <div class="v num" id="risk-betting">₹0</div>
+      </div>
+      <div class="mini-stat">
+        <div class="k">COMBINED</div>
+        <div class="v num" id="risk-combined">₹0</div>
+      </div>
+    </div>
+
+    <div class="card card-lavender">
+      <div class="card-head" style="margin-bottom:8px;">
+        <h2 class="card-title">Streak &amp; Degen Meter</h2>
+        <span class="sticker sticker-lavender" id="degen-badge">Coinflip Merchant 🪙</span>
+      </div>
+      <div class="bar-track" style="margin-bottom:8px;">
+        <div class="bar-seg" id="degen-bar" style="width:50%;background:var(--lavender);"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;">
+        <span class="c-muted" id="degen-streak">Streak: 0</span>
+        <span class="c-lime" id="degen-winrate">Win Rate: 0%</span>
+      </div>
+    </div>
+
+    <div class="card card-coral">
+      <div class="card-head">
+        <h2 class="card-title">Log Daily P&amp;L</h2>
+        <span class="sticker sticker-coral">High Risk</span>
+      </div>
+
+      <div class="form-stack">
+        <div class="grid-2">
+          <button type="button" id="btn-tb-trading" class="btn btn-sky">📈 Trading</button>
+          <button type="button" id="btn-tb-betting" class="btn btn-ghost">🎲 Betting</button>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" id="btn-tb-profit" class="btn btn-lime">🟢 Profit</button>
+          <button type="button" id="btn-tb-loss" class="btn btn-ghost">🔴 Loss</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="tb-amount">Amount (₹)</label>
+            <input id="tb-amount" type="number" inputmode="decimal" placeholder="0" min="0" step="any" />
+          </div>
+          <div>
+            <label for="tb-date">Date</label>
+            <input id="tb-date" type="date" />
+          </div>
+        </div>
+
+        <div class="chip-row">
+          <button type="button" class="chip chip-amt" data-add-target="tb-amount" data-add-val="100">+₹100</button>
+          <button type="button" class="chip chip-amt" data-add-target="tb-amount" data-add-val="500">+₹500</button>
+          <button type="button" class="chip chip-amt" data-add-target="tb-amount" data-add-val="1000">+₹1K</button>
+          <button type="button" class="chip chip-amt" data-add-target="tb-amount" data-add-val="2500">+₹2.5K</button>
+        </div>
+
+        <div>
+          <label for="tb-note">Note (optional)</label>
+          <input id="tb-note" type="text" placeholder="Nifty scalp, IPL match, BTC..." maxlength="60" />
+        </div>
+
+        <button type="button" id="btn-save-risk" class="btn btn-lime">Log Daily P&amp;L 🎯</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Recent Risk Moves</h2>
+        <span class="badge" id="risk-count">0 items</span>
+      </div>
+      <div id="risk-list" class="list-stack"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: STASH ==================== -->
+  <section id="page-stash" class="page">
+    <!-- Monthly Salary -->
+    <div class="card card-lime">
+      <div class="card-head">
+        <h2 class="card-title">💼 Monthly Salary</h2>
+        <span class="badge badge-lime" id="salary-status">Not set</span>
+      </div>
+      <div class="form-stack">
+        <div class="grid-2">
+          <div>
+            <label for="sal-amount">Base Salary (₹)</label>
+            <input id="sal-amount" type="number" inputmode="decimal" placeholder="50000" min="0" />
+          </div>
+          <div>
+            <label for="sal-day">Payday (1–31)</label>
+            <input id="sal-day" type="number" inputmode="numeric" placeholder="1" min="1" max="31" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <button type="button" id="btn-save-salary" class="btn btn-dark">Save Setup</button>
+          <button type="button" id="btn-log-salary" class="btn btn-lime">Log Salary ✨</button>
+        </div>
+        <p id="salary-locked-note" class="hidden" style="margin:2px 0 0 0;font-size:11px;font-weight:700;color:var(--lime);text-align:center;">
+          Already credited for this month. Resets automatically on 1st of next month.
+        </p>
+      </div>
+    </div>
+
+    <!-- Investments -->
+    <div class="card card-sky">
+      <div class="card-head">
+        <h2 class="card-title">📈 Investments</h2>
+        <span class="sticker sticker-sky" id="inv-mode-badge">Amount / SIP</span>
+      </div>
+
+      <div class="form-stack">
+        <div class="grid-2">
+          <button type="button" id="btn-inv-mode-amount" class="btn btn-sky">By Amount / SIP</button>
+          <button type="button" id="btn-inv-mode-lot" class="btn btn-ghost">By Lot / Units</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="inv-name">Stock / Fund Name</label>
+            <input id="inv-name" type="text" list="asset-datalist" placeholder="TCS, Nifty 50 MF..." maxlength="40" />
+            <datalist id="asset-datalist"></datalist>
+          </div>
+          <div>
+            <label for="inv-type">Asset Type</label>
+            <select id="inv-type">
+              <option value="Stock">Stock</option>
+              <option value="Mutual Fund">Mutual Fund</option>
+              <option value="Crypto">Crypto</option>
+              <option value="Gold">Gold</option>
+              <option value="FD/Other">FD/Other</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Mode 1: By Amount / SIP -->
+        <div id="inv-fields-amount" class="form-stack">
+          <div class="grid-2">
+            <div>
+              <label for="inv-total-invested">Total Invested (₹)</label>
+              <input id="inv-total-invested" type="number" inputmode="decimal" placeholder="25000" min="0" step="any" />
+            </div>
+            <div>
+              <label for="inv-total-current">Current Value (₹, opt)</label>
+              <input id="inv-total-current" type="number" inputmode="decimal" placeholder="Same as invested" min="0" step="any" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="inv-monthly-sip">Monthly SIP (₹/mo, opt)</label>
+              <input id="inv-monthly-sip" type="number" inputmode="decimal" placeholder="5000" min="0" step="any" />
+            </div>
+            <div>
+              <label for="inv-sip-day">SIP Day (1–31, opt)</label>
+              <input id="inv-sip-day" type="number" inputmode="numeric" placeholder="5" min="1" max="31" />
+            </div>
+          </div>
+          <div>
+            <label for="inv-date-amount">Date</label>
+            <input id="inv-date-amount" type="date" />
+          </div>
+          <button type="button" id="btn-save-inv-amount" class="btn btn-sky">Save Investment 🚀</button>
+        </div>
+
+        <!-- Mode 2: By Lot / Units -->
+        <div id="inv-fields-lot" class="form-stack hidden">
+          <div class="grid-2">
+            <div>
+              <label for="inv-qty">Quantity / Units</label>
+              <input id="inv-qty" type="number" inputmode="decimal" placeholder="10" min="0" step="any" />
+            </div>
+            <div>
+              <label for="inv-date-lot">Purchase Date</label>
+              <input id="inv-date-lot" type="date" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="inv-buy-price">Buy Price / Unit (₹)</label>
+              <input id="inv-buy-price" type="number" inputmode="decimal" placeholder="3800" min="0" step="any" />
+            </div>
+            <div>
+              <label for="inv-cur-price">Current Price / Unit (opt)</label>
+              <input id="inv-cur-price" type="number" inputmode="decimal" placeholder="Optional" min="0" step="any" />
+            </div>
+          </div>
+          <div style="font-size:11px;font-weight:800;color:var(--sky);" id="lot-preview">Lot Total: ₹0</div>
+          <button type="button" id="btn-save-inv-lot" class="btn btn-sky">Save Investment Lot 🚀</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Monthly SIP Strip -->
+    <div id="sip-summary-strip" class="sip-strip hidden">
+      <div>
+        <div style="font-size:10px;font-weight:900;text-transform:uppercase;color:var(--lavender);">Active Monthly SIPs</div>
+        <div style="font-size:15px;font-weight:900;color:#fff;" class="num" id="sip-total-text">₹0/mo</div>
+      </div>
+      <span class="sticker sticker-lavender" id="sip-count-badge">0 SIPs</span>
+    </div>
+
+    <!-- Holdings Grouped -->
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Your Holdings (Grouped)</h2>
+        <span class="badge" id="holdings-count">0 assets</span>
+      </div>
+      <div id="holdings-list" class="list-stack"></div>
+    </div>
+
+    <!-- Friend IOUs -->
+    <div class="card card-yellow">
+      <div class="card-head">
+        <h2 class="card-title">🤝 Money Lent to Friends</h2>
+        <span class="sticker sticker-yellow" id="iou-pending-badge">₹0 out</span>
+      </div>
+      <div class="form-stack">
+        <div class="grid-2">
+          <div>
+            <label for="iou-friend">Friend Name</label>
+            <input id="iou-friend" type="text" placeholder="Rohan" maxlength="30" />
+          </div>
+          <div>
+            <label for="iou-amount">Amount (₹)</label>
+            <input id="iou-amount" type="number" inputmode="decimal" placeholder="1200" min="0" step="any" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="iou-note">Note (optional)</label>
+            <input id="iou-note" type="text" placeholder="Goa trip split..." maxlength="50" />
+          </div>
+          <div>
+            <label for="iou-date">Date</label>
+            <input id="iou-date" type="date" />
+          </div>
+        </div>
+        <button type="button" id="btn-save-iou" class="btn btn-yellow">Record IOU 🤝</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">IOU Ledger</h2>
+        <span class="badge" id="iou-count">0 items</span>
+      </div>
+      <div id="iou-list" class="list-stack"></div>
+    </div>
+
+    <!-- Multiple Sources of Savings -->
+    <div class="card card-lime">
+      <div class="card-head">
+        <h2 class="card-title">🏦 Sources of Savings</h2>
+        <span class="sticker sticker-lime" id="sav-total-badge">₹0 saved</span>
+      </div>
+      <div class="form-stack">
+        <div class="grid-2">
+          <div>
+            <label for="sav-name">Account / Source</label>
+            <input id="sav-name" type="text" placeholder="HDFC, Emergency FD..." maxlength="40" />
+          </div>
+          <div>
+            <label for="sav-type">Type</label>
+            <select id="sav-type">
+              <option value="Bank Account">Bank Account</option>
+              <option value="FD/RD">FD/RD</option>
+              <option value="PPF/EPF">PPF/EPF</option>
+              <option value="Cash">Cash</option>
+              <option value="Liquid Fund">Liquid Fund</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="sav-balance">Balance (₹)</label>
+            <input id="sav-balance" type="number" inputmode="decimal" placeholder="25000" min="0" step="any" />
+          </div>
+          <div>
+            <label for="sav-note">Note (optional)</label>
+            <input id="sav-note" type="text" placeholder="Emergency fund, 7.1%..." maxlength="40" />
+          </div>
+        </div>
+        <button type="button" id="btn-save-saving" class="btn btn-lime">Add Savings Source 🏦</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Saved Accounts</h2>
+        <span class="badge" id="sav-count">0 sources</span>
+      </div>
+      <div id="sav-list" class="list-stack"></div>
+    </div>
+
+    <!-- Loans & Debts to Pay (Liabilities) -->
+    <div class="card card-coral">
+      <div class="card-head">
+        <h2 class="card-title">💳 Loans &amp; Debts to Pay</h2>
+        <span class="sticker sticker-coral" id="loan-total-badge">₹0 owed</span>
+      </div>
+      <div class="form-stack">
+        <div class="grid-2">
+          <div>
+            <label for="loan-lender">Lender Name</label>
+            <input id="loan-lender" type="text" placeholder="HDFC Loan, Amit..." maxlength="40" />
+          </div>
+          <div>
+            <label for="loan-type">Loan Type</label>
+            <select id="loan-type">
+              <option value="Personal (Friend/Family)">Personal (Friend/Family)</option>
+              <option value="Official (Bank/EMI)">Official (Bank/EMI)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="loan-balance">Remaining Principal (₹)</label>
+            <input id="loan-balance" type="number" inputmode="decimal" placeholder="50000" min="0" step="any" />
+          </div>
+          <div>
+            <label for="loan-date">Start / Log Date</label>
+            <input id="loan-date" type="date" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="loan-emi">Monthly EMI (₹, opt)</label>
+            <input id="loan-emi" type="number" inputmode="decimal" placeholder="4500" min="0" step="any" />
+          </div>
+          <div>
+            <label for="loan-due">EMI Due Day (1–31)</label>
+            <input id="loan-due" type="number" inputmode="numeric" placeholder="5" min="1" max="31" />
+          </div>
+        </div>
+        <div>
+          <label for="loan-rate">Interest Rate % (opt)</label>
+          <input id="loan-rate" type="number" inputmode="decimal" placeholder="10.5" min="0" step="any" />
+        </div>
+        <button type="button" id="btn-save-loan" class="btn btn-coral">Add Loan / Debt 💳</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Active Loans Ledger</h2>
+        <span class="badge" id="loan-count">0 loans</span>
+      </div>
+      <div id="loan-list" class="list-stack"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: VIBE ==================== -->
+  <section id="page-vibe" class="page">
+    <div id="hero-mood-card" class="hero-mood" style="background:var(--lavender);">
+      <div class="eyebrow" id="hero-eyebrow">Today's Combined Vibe</div>
+      <div class="big-val num" id="hero-val">₹0</div>
+      <p class="roast" id="hero-roast">Flatline energy. Log a move bestie.</p>
+    </div>
+
+    <!-- Total Money Snapshot -->
+    <div class="card card-sky">
+      <div class="card-head" style="margin-bottom:8px;">
+        <h2 class="card-title">Your Entire Bag</h2>
+        <span class="sticker sticker-sky">True Net Worth</span>
+      </div>
+      <div style="font-size:26px;font-weight:900;color:#fff;margin-bottom:4px;" class="num" id="nw-total">₹0</div>
+      <div style="font-size:10px;color:var(--muted);font-weight:700;margin-bottom:10px;">(Cash + Savings + Invested + Lent) − Loans Owed</div>
+      <div class="bar-track" style="margin-bottom:10px;">
+        <div class="bar-seg" id="nw-bar-cash" style="width:25%;background:var(--lime);"></div>
+        <div class="bar-seg" id="nw-bar-sav" style="width:20%;background:var(--lavender);"></div>
+        <div class="bar-seg" id="nw-bar-inv" style="width:25%;background:var(--sky);"></div>
+        <div class="bar-seg" id="nw-bar-iou" style="width:15%;background:var(--yellow);"></div>
+        <div class="bar-seg" id="nw-bar-debt" style="width:15%;background:var(--coral);"></div>
+      </div>
+      <div class="grid-3" style="margin-bottom:8px;">
+        <div>
+          <div style="font-size:10px;font-weight:800;" class="c-lime">● CASH</div>
+          <div style="font-size:13px;font-weight:900;" class="num" id="nw-cash">₹0</div>
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:800;" class="c-lavender">● SAVINGS</div>
+          <div style="font-size:13px;font-weight:900;" class="num" id="nw-sav">₹0</div>
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:800;" class="c-sky">● INVESTED</div>
+          <div style="font-size:13px;font-weight:900;" class="num" id="nw-inv">₹0</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div style="font-size:10px;font-weight:800;" class="c-yellow">● LENT OUT</div>
+          <div style="font-size:13px;font-weight:900;" class="num" id="nw-iou">₹0</div>
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:800;" class="c-coral">● LOANS OWED</div>
+          <div style="font-size:13px;font-weight:900;" class="num" id="nw-debt">₹0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeframe Switcher -->
+    <div class="grid-4">
+      <button type="button" class="btn btn-lime btn-sm tf-btn" data-tf="day" style="width:100%;">Day</button>
+      <button type="button" class="btn btn-ghost btn-sm tf-btn" data-tf="week" style="width:100%;">Week</button>
+      <button type="button" class="btn btn-ghost btn-sm tf-btn" data-tf="month" style="width:100%;">Month</button>
+      <button type="button" class="btn btn-ghost btn-sm tf-btn" data-tf="year" style="width:100%;">Year</button>
+    </div>
+
+    <!-- 4 KPI Cards -->
+    <div class="grid-2">
+      <div class="mini-stat">
+        <div class="k">INCOME</div>
+        <div class="v c-lime num" id="kpi-income">₹0</div>
+      </div>
+      <div class="mini-stat">
+        <div class="k">EXPENSE</div>
+        <div class="v c-coral num" id="kpi-expense">₹0</div>
+      </div>
+      <div class="mini-stat">
+        <div class="k">RISK P&amp;L</div>
+        <div class="v num" id="kpi-risk">₹0</div>
+      </div>
+      <div class="mini-stat">
+        <div class="k">NET</div>
+        <div class="v num" id="kpi-net">₹0</div>
+      </div>
+    </div>
+
+    <!-- Inline SVG Profit vs Loss Chart -->
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Profit vs Loss Chart</h2>
+        <div style="display:flex;gap:8px;font-size:10px;font-weight:800;">
+          <span class="c-lime">● In / Profit</span>
+          <span class="c-coral">● Out / Loss</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <svg id="pnl-svg" viewBox="0 0 360 150" width="100%" height="150" style="display:block;"></svg>
+      </div>
+    </div>
+
+    <!-- Trading & Betting Win Rate Stat Card -->
+    <div class="card card-lavender">
+      <div class="card-head" style="margin-bottom:8px;">
+        <h2 class="card-title">Trading &amp; Betting Win Rate</h2>
+        <span class="sticker sticker-lavender" id="vibe-wr-badge">0%</span>
+      </div>
+      <div class="bar-track" style="margin-bottom:8px;">
+        <div class="bar-seg" id="vibe-wr-win-bar" style="width:0%;background:var(--lime);"></div>
+        <div class="bar-seg" id="vibe-wr-loss-bar" style="width:0%;background:var(--coral);"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;">
+        <span class="c-lime" id="vibe-wins">Wins: 0</span>
+        <span class="c-coral" id="vibe-losses">Losses: 0</span>
+        <span class="c-muted" id="vibe-total-risk">Total: 0</span>
+      </div>
+    </div>
+
+    <!-- Daily Feed -->
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">What's Happening Daily</h2>
+        <span class="badge" id="feed-count">0 events</span>
+      </div>
+      <div id="daily-feed" class="list-stack"></div>
+    </div>
+
+    <!-- Data Controls -->
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Local Data Controls</h2>
+        <span class="badge">Offline Safe</span>
+      </div>
+      <p style="margin:0 0 10px 0;font-size:11px;color:var(--muted);line-height:1.45;">
+        No hosting = your data lives in this browser's storage. Tap <strong style="color:#fff;">Export JSON</strong> (or <strong style="color:#fff;">Copy Backup Code</strong> in Quick Look) anytime to save a permanent copy to your iPhone Files or Notes.
+      </p>
+      <div class="grid-2">
+        <button type="button" id="btn-export" class="btn btn-dark">Export JSON</button>
+        <button type="button" id="btn-import" class="btn btn-dark">Import JSON</button>
+        <button type="button" id="btn-copy-code" class="btn btn-sky">Copy Backup Code</button>
+        <button type="button" id="btn-paste-code" class="btn btn-lavender">Paste Backup Code</button>
+        <button type="button" id="btn-demo" class="btn btn-yellow">Load Demo Data</button>
+        <button type="button" id="btn-nuke" class="btn btn-coral">Clear All Data</button>
+      </div>
+      <input id="import-file-input" type="file" accept="application/json" class="hidden" />
+      <div id="backup-paste-box" class="hidden" style="margin-top:10px;">
+        <label for="backup-code-input">Paste your saved backup JSON code below</label>
+        <textarea id="backup-code-input" rows="3" placeholder='{"app":"BagCheck",...}' style="width:100%;border-radius:12px;border:2px solid var(--border);background:#0F0A1B;color:#fff;padding:8px 10px;font-family:inherit;font-size:12px;margin-bottom:8px;box-sizing:border-box;"></textarea>
+        <button type="button" id="btn-apply-paste" class="btn btn-lime btn-sm" style="width:100%;">Restore From Code ✓</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- FLOATING PILL NAV -->
+<div class="nav-wrap">
+  <nav class="nav-pill" aria-label="Bottom navigation">
+    <button type="button" class="nav-btn active" data-tab="spend">💸 Spend</button>
+    <button type="button" class="nav-btn" data-tab="risk">🎲 Risk</button>
+    <button type="button" class="nav-btn" data-tab="stash">🏦 Stash</button>
+    <button type="button" class="nav-btn" data-tab="vibe">✨ Vibe</button>
+  </nav>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEYS = {
+    tx: 'bagcheck_tx_v3',
+    risk: 'bagcheck_risk_v3',
+    salary: 'bagcheck_salary_v3',
+    inv: 'bagcheck_inv_v3',
+    ious: 'bagcheck_ious_v3',
+    savings: 'bagcheck_savings_v3',
+    loans: 'bagcheck_loans_v3'
+  };
+
+  var CATEGORIES = ['Food', 'Travel', 'Shopping', 'Bills', 'Salary', 'Misc'];
+
+  var REPLIES = {
+    income: ['Bag secured bestie 💰', 'Direct deposit dopamine ✨', 'We eating good tonight 💅'],
+    expenseSmall: ['Treat yourself era ☕', 'Small swipe, big vibe 🛍️', 'Logged. No guilt allowed.'],
+    expenseBig: ['Bro your bank app is sweating 😭', 'Impulse buy hall of fame 💀', 'That better be worth it tbh.'],
+    win: ['Absolute cinema. Green day 🚀', 'Market donated to the cause 🤑', 'Locked in legend energy 🔥'],
+    loss: ['Touch grass immediately 🌱', 'Donation to Wall Street logged 💀', 'Deep breaths. Next trade is yours.'],
+    sip: ['Future you is literally crying happy tears 📈', 'Auto-wealth mode: ON ✨', 'Compounding quietly like a boss.'],
+    iou: ['Do NOT let them ghost you 👀', 'Screenshot this receipt just in case.', 'Friendship tested: pending repayment.'],
+    repaid: ['Miracles DO happen! Repaid ✅', 'Trust restored in humanity 🤝', 'Back in the bag!']
+  };
+
+  var state = {
+    activeTab: 'spend',
+    txType: 'expense',
+    txCategory: 'Food',
+    tbCategory: 'trading',
+    tbOutcome: 'profit',
+    invMode: 'amount',
+    timeframe: 'day',
+    expandedAssets: {},
+    transactions: [],
+    riskEntries: [],
+    salaryConfig: { amount: 0, payday: 1, lastLoggedMonth: '' },
+    invEntries: [],
+    ious: [],
+    savings: [],
+    loans: []
+  };
+
+  // Bulletproof storage wrapper with in-memory fallback
+  var memStore = {};
+  function safeGet(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+    }
+  }
+  function safeSet(key, val) {
+    memStore[key] = val;
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (e) {
+      // Fallback kept in memStore
+    }
+  }
+
+  function loadData() {
+    try { state.transactions = JSON.parse(safeGet(KEYS.tx) || '[]'); } catch (e) { state.transactions = []; }
+    try { state.riskEntries = JSON.parse(safeGet(KEYS.risk) || '[]'); } catch (e) { state.riskEntries = []; }
+    try { state.salaryConfig = JSON.parse(safeGet(KEYS.salary) || '{"amount":0,"payday":1,"lastLoggedMonth":""}'); } catch (e) { state.salaryConfig = { amount: 0, payday: 1, lastLoggedMonth: '' }; }
+    try { state.invEntries = JSON.parse(safeGet(KEYS.inv) || '[]'); } catch (e) { state.invEntries = []; }
+    try { state.ious = JSON.parse(safeGet(KEYS.ious) || '[]'); } catch (e) { state.ious = []; }
+    try { state.savings = JSON.parse(safeGet(KEYS.savings) || '[]'); } catch (e) { state.savings = []; }
+    try { state.loans = JSON.parse(safeGet(KEYS.loans) || '[]'); } catch (e) { state.loans = []; }
+  }
+
+  function saveData() {
+    safeSet(KEYS.tx, JSON.stringify(state.transactions));
+    safeSet(KEYS.risk, JSON.stringify(state.riskEntries));
+    safeSet(KEYS.salary, JSON.stringify(state.salaryConfig));
+    safeSet(KEYS.inv, JSON.stringify(state.invEntries));
+    safeSet(KEYS.ious, JSON.stringify(state.ious));
+    safeSet(KEYS.savings, JSON.stringify(state.savings));
+    safeSet(KEYS.loans, JSON.stringify(state.loans));
+  }
+
+  // Helpers
+  function uid(prefix) {
+    return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+  }
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function monthKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+  function formatMonthLabel(ym) {
+    if (!ym || typeof ym !== 'string') return '';
+    var parts = ym.split('-').map(Number);
+    if (parts.length !== 2) return ym;
+    return new Date(parts[0], parts[1] - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+  }
+  function fmtINR(n, showSign) {
+    var num = Number(n) || 0;
+    var abs = Math.abs(num);
+    var formatted = abs.toLocaleString('en-IN', { maximumFractionDigits: abs % 1 === 0 ? 0 : 2 });
+    if (num < 0) return '-₹' + formatted;
+    if (showSign && num > 0) return '+₹' + formatted;
+    return '₹' + formatted;
+  }
+  function fmtShort(iso) {
+    if (!iso || typeof iso !== 'string') return '';
+    var p = iso.split('-').map(Number);
+    if (p.length !== 3) return iso;
+    return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  }
+  function esc(str) {
+    var div = document.createElement('div');
+    div.textContent = str == null ? '' : String(str);
+    return div.innerHTML;
+  }
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+  function hasSalaryForMonth(ym) {
+    return state.transactions.some(function (t) {
+      return t.category === 'Salary' && t.type === 'income' && typeof t.date === 'string' && t.date.slice(0, 7) === ym;
+    });
+  }
+
+  var toastTimer = null;
+  function showToast(msg, bgColor) {
+    var t = document.getElementById('toast');
+    var inner = document.getElementById('toast-inner');
+    if (!t || !inner) return;
+    inner.textContent = msg;
+    inner.style.background = bgColor || '#FACC15';
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+
+  function burstConfetti() {
+    var colors = ['#A3E635', '#FACC15', '#38BDF8', '#A78BFA', '#FB7185'];
+    for (var i = 0; i < 20; i++) {
+      var el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = (window.innerWidth / 2) + 'px';
+      el.style.top = (window.innerHeight * 0.45) + 'px';
+      el.style.background = colors[i % colors.length];
+      el.style.setProperty('--dx', ((Math.random() - 0.5) * 260) + 'px');
+      el.style.setProperty('--dy', (-80 - Math.random() * 140) + 'px');
+      el.style.setProperty('--rot', ((Math.random() - 0.5) * 540) + 'deg');
+      document.body.appendChild(el);
+      (function (node) {
+        setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 1000);
+      })(el);
+    }
+  }
+
+  // ---------- BULLETPROOF NAVIGATION ----------
+  function switchTab(tabId) {
+    state.activeTab = tabId;
+    var pages = ['spend', 'risk', 'stash', 'vibe'];
+    for (var i = 0; i < pages.length; i++) {
+      var p = document.getElementById('page-' + pages[i]);
+      if (p) {
+        if (pages[i] === tabId) {
+          p.classList.add('active');
+          p.style.display = 'flex';
+        } else {
+          p.classList.remove('active');
+          p.style.display = 'none';
+        }
+      }
+    }
+    var navBtns = document.querySelectorAll('.nav-btn');
+    for (var j = 0; j < navBtns.length; j++) {
+      navBtns[j].classList.toggle('active', navBtns[j].getAttribute('data-tab') === tabId);
+    }
+    try {
+      if (tabId === 'spend') renderSpend();
+      if (tabId === 'risk') renderRisk();
+      if (tabId === 'stash') renderStash();
+      if (tabId === 'vibe') renderVibe();
+    } catch (err) {
+      showToast('Render hiccup caught safely!', '#FB7185');
+    }
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  // ---------- SPEND ----------
+  function renderCategoryPills() {
+    var box = document.getElementById('tx-cat-pills');
+    if (!box) return;
+    box.innerHTML = '';
+    CATEGORIES.forEach(function (cat) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip' + (state.txCategory === cat ? ' active' : '');
+      btn.textContent = cat;
+      btn.addEventListener('click', function () {
+        state.txCategory = cat;
+        renderCategoryPills();
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function setTxType(t) {
+    state.txType = t;
+    document.getElementById('btn-tx-expense').className = t === 'expense' ? 'btn btn-coral' : 'btn btn-ghost';
+    document.getElementById('btn-tx-income').className = t === 'income' ? 'btn btn-lime' : 'btn btn-ghost';
+  }
+
+  function saveTx() {
+    var amt = parseFloat(document.getElementById('tx-amount').value);
+    var date = document.getElementById('tx-date').value || todayISO();
+    var note = document.getElementById('tx-note').value.trim();
+    if (!amt || amt <= 0) {
+      showToast('Enter a valid amount bestie 💸', '#FB7185');
+      return;
+    }
+    var txYm = date.slice(0, 7);
+    if (state.txType === 'income' && state.txCategory === 'Salary' && hasSalaryForMonth(txYm)) {
+      showToast('Chill bro, you already got paid this month! One salary per month only 💸', '#FACC15');
+      return;
+    }
+    state.transactions.unshift({
+      id: uid('tx'),
+      type: state.txType,
+      amount: amt,
+      category: state.txCategory,
+      date: date,
+      note: note,
+      createdAt: Date.now()
+    });
+    if (state.txType === 'income' && state.txCategory === 'Salary' && txYm === monthKey()) {
+      state.salaryConfig.lastLoggedMonth = txYm;
+    }
+    saveData();
+    document.getElementById('tx-amount').value = '';
+    document.getElementById('tx-note').value = '';
+    renderSpend();
+    renderStash();
+    if (state.txType === 'income') {
+      burstConfetti();
+      showToast(pick(REPLIES.income), '#A3E635');
+    } else if (amt >= 1500) {
+      showToast(pick(REPLIES.expenseBig), '#FB7185');
+    } else {
+      showToast(pick(REPLIES.expenseSmall), '#FACC15');
+    }
+  }
+
+  function renderSpend() {
+    var totalIn = 0, totalOut = 0;
+    state.transactions.forEach(function (t) {
+      if (t.type === 'income') totalIn += Number(t.amount) || 0;
+      else totalOut += Number(t.amount) || 0;
+    });
+    var net = totalIn - totalOut;
+    document.getElementById('spend-in').textContent = fmtINR(totalIn);
+    document.getElementById('spend-out').textContent = fmtINR(totalOut);
+    var netEl = document.getElementById('spend-net');
+    netEl.textContent = fmtINR(net, true);
+    netEl.style.color = net > 0 ? 'var(--lime)' : (net < 0 ? 'var(--coral)' : '#fff');
+    document.getElementById('tx-count').textContent = state.transactions.length + ' items';
+
+    var list = document.getElementById('tx-list');
+    if (state.transactions.length === 0) {
+      list.innerHTML = '<div class="empty-state">No moves yet. Log your coffee or bag above!</div>';
+      return;
+    }
+    list.innerHTML = '';
+    state.transactions.slice(0, 40).forEach(function (t) {
+      var isInc = t.type === 'income';
+      var row = document.createElement('div');
+      row.className = 'list-item';
+      row.innerHTML =
+        '<div class="item-left">' +
+          '<p class="item-title">' + esc(t.note || t.category) + '</p>' +
+          '<p class="item-meta"><span class="badge ' + (isInc ? 'badge-lime' : 'badge-coral') + '">' + esc(t.category) + '</span><span>' + fmtShort(t.date) + '</span></p>' +
+        '</div>' +
+        '<div class="item-right">' +
+          '<strong class="num ' + (isInc ? 'c-lime' : 'c-coral') + '">' + (isInc ? '+' : '-') + fmtINR(t.amount) + '</strong>' +
+          '<button type="button" class="del-btn" aria-label="Delete">×</button>' +
+        '</div>';
+      row.querySelector('.del-btn').addEventListener('click', function () {
+        var wasSalary = t.category === 'Salary' && t.type === 'income';
+        var txYm = typeof t.date === 'string' ? t.date.slice(0, 7) : '';
+        state.transactions = state.transactions.filter(function (x) { return x.id !== t.id; });
+        if (wasSalary && txYm === monthKey() && !hasSalaryForMonth(txYm)) {
+          state.salaryConfig.lastLoggedMonth = '';
+        }
+        saveData();
+        renderSpend();
+        renderStash();
+        showToast(wasSalary ? 'Salary removed — Log Salary unlocked! 🔓' : 'Move deleted.', '#A78BFA');
+      });
+      list.appendChild(row);
+    });
+  }
+
+  // ---------- RISK ----------
+  function setTbCategory(c) {
+    state.tbCategory = c;
+    document.getElementById('btn-tb-trading').className = c === 'trading' ? 'btn btn-sky' : 'btn btn-ghost';
+    document.getElementById('btn-tb-betting').className = c === 'betting' ? 'btn btn-lavender' : 'btn btn-ghost';
+  }
+
+  function setTbOutcome(o) {
+    state.tbOutcome = o;
+    document.getElementById('btn-tb-profit').className = o === 'profit' ? 'btn btn-lime' : 'btn btn-ghost';
+    document.getElementById('btn-tb-loss').className = o === 'loss' ? 'btn btn-coral' : 'btn btn-ghost';
+  }
+
+  function saveRisk() {
+    var amt = parseFloat(document.getElementById('tb-amount').value);
+    var date = document.getElementById('tb-date').value || todayISO();
+    var note = document.getElementById('tb-note').value.trim();
+    if (!amt || amt <= 0) {
+      showToast('Drop a valid P&L amount 🎲', '#FB7185');
+      return;
+    }
+    state.riskEntries.unshift({
+      id: uid('rk'),
+      category: state.tbCategory,
+      outcome: state.tbOutcome,
+      amount: amt,
+      date: date,
+      note: note,
+      createdAt: Date.now()
+    });
+    saveData();
+    document.getElementById('tb-amount').value = '';
+    document.getElementById('tb-note').value = '';
+    renderRisk();
+    if (state.tbOutcome === 'profit') {
+      burstConfetti();
+      showToast(pick(REPLIES.win), '#A3E635');
+    } else {
+      showToast(pick(REPLIES.loss), '#FB7185');
+    }
+  }
+
+  function renderRisk() {
+    var tr = 0, bt = 0, wins = 0;
+    state.riskEntries.forEach(function (r) {
+      var signed = r.outcome === 'profit' ? Number(r.amount) : -Number(r.amount);
+      if (r.category === 'trading') tr += signed;
+      else bt += signed;
+      if (r.outcome === 'profit') wins++;
+    });
+    var comb = tr + bt;
+    var total = state.riskEntries.length;
+    var wr = total ? Math.round((wins / total) * 100) : 0;
+
+    var streak = 0;
+    if (total > 0) {
+      var first = state.riskEntries[0].outcome;
+      for (var i = 0; i < state.riskEntries.length; i++) {
+        if (state.riskEntries[i].outcome === first) streak++;
+        else break;
+      }
+      streak = first === 'profit' ? streak : -streak;
+    }
+
+    var trEl = document.getElementById('risk-trading');
+    trEl.textContent = fmtINR(tr, true);
+    trEl.style.color = tr > 0 ? 'var(--lime)' : (tr < 0 ? 'var(--coral)' : '#fff');
+    var btEl = document.getElementById('risk-betting');
+    btEl.textContent = fmtINR(bt, true);
+    btEl.style.color = bt > 0 ? 'var(--lime)' : (bt < 0 ? 'var(--coral)' : '#fff');
+    var cbEl = document.getElementById('risk-combined');
+    cbEl.textContent = fmtINR(comb, true);
+    cbEl.style.color = comb > 0 ? 'var(--lime)' : (comb < 0 ? 'var(--coral)' : '#fff');
+
+    var badge = document.getElementById('degen-badge');
+    var bar = document.getElementById('degen-bar');
+    if (total === 0) {
+      badge.textContent = 'Coinflip Merchant 🪙';
+      bar.style.width = '50%';
+      bar.style.background = 'var(--lavender)';
+    } else if (wr >= 60) {
+      badge.textContent = 'Locked In Legend 🔥';
+      bar.style.width = Math.max(15, wr) + '%';
+      bar.style.background = 'var(--lime)';
+    } else if (wr >= 40) {
+      badge.textContent = 'Coinflip Merchant 🪙';
+      bar.style.width = Math.max(15, wr) + '%';
+      bar.style.background = 'var(--yellow)';
+    } else {
+      badge.textContent = 'Touch Grass Immediately 🌱';
+      bar.style.width = Math.max(12, wr) + '%';
+      bar.style.background = 'var(--coral)';
+    }
+    document.getElementById('degen-streak').textContent = 'Streak: ' + (streak > 0 ? 'W' + streak : (streak < 0 ? 'L' + Math.abs(streak) : '0'));
+    document.getElementById('degen-winrate').textContent = 'Win Rate: ' + wr + '%';
+    document.getElementById('risk-count').textContent = total + ' items';
+
+    var list = document.getElementById('risk-list');
+    if (total === 0) {
+      list.innerHTML = '<div class="empty-state">No trades or bets logged yet. Stay disciplined!</div>';
+      return;
+    }
+    list.innerHTML = '';
+    state.riskEntries.slice(0, 40).forEach(function (r) {
+      var isWin = r.outcome === 'profit';
+      var row = document.createElement('div');
+      row.className = 'list-item';
+      row.innerHTML =
+        '<div class="item-left">' +
+          '<p class="item-title">' + esc(r.note || (r.category === 'trading' ? 'Trading Session' : 'Betting Session')) + '</p>' +
+          '<p class="item-meta">' +
+            '<span class="badge ' + (r.category === 'trading' ? 'badge-sky' : 'badge-purple') + '">' + esc(r.category) + '</span>' +
+            '<span class="badge ' + (isWin ? 'badge-lime' : 'badge-coral') + '">' + (isWin ? 'Profit' : 'Loss') + '</span>' +
+            '<span>' + fmtShort(r.date) + '</span>' +
+          '</p>' +
+        '</div>' +
+        '<div class="item-right">' +
+          '<strong class="num ' + (isWin ? 'c-lime' : 'c-coral') + '">' + (isWin ? '+' : '-') + fmtINR(r.amount) + '</strong>' +
+          '<button type="button" class="del-btn" aria-label="Delete">×</button>' +
+        '</div>';
+      row.querySelector('.del-btn').addEventListener('click', function () {
+        state.riskEntries = state.riskEntries.filter(function (x) { return x.id !== r.id; });
+        saveData();
+        renderRisk();
+        showToast('Entry yeeted.', '#A78BFA');
+      });
+      list.appendChild(row);
+    });
+  }
+
+  // ---------- STASH ----------
+  function setInvMode(mode) {
+    state.invMode = mode;
+    var isAmt = mode === 'amount';
+    document.getElementById('inv-fields-amount').classList.toggle('hidden', !isAmt);
+    document.getElementById('inv-fields-lot').classList.toggle('hidden', isAmt);
+    document.getElementById('btn-inv-mode-amount').className = isAmt ? 'btn btn-sky' : 'btn btn-ghost';
+    document.getElementById('btn-inv-mode-lot').className = !isAmt ? 'btn btn-sky' : 'btn btn-ghost';
+    document.getElementById('inv-mode-badge').textContent = isAmt ? 'Amount / SIP' : 'Lot / Units';
+  }
+
+  function updateLotPreview() {
+    var q = parseFloat(document.getElementById('inv-qty').value) || 0;
+    var p = parseFloat(document.getElementById('inv-buy-price').value) || 0;
+    document.getElementById('lot-preview').textContent = 'Lot Total: ' + fmtINR(q * p);
+  }
+
+  function saveSalarySetup() {
+    var amt = parseFloat(document.getElementById('sal-amount').value) || 0;
+    var day = Math.min(31, Math.max(1, parseInt(document.getElementById('sal-day').value, 10) || 1));
+    state.salaryConfig.amount = amt;
+    state.salaryConfig.payday = day;
+    saveData();
+    renderStash();
+    showToast('Salary setup saved! 💼', '#A3E635');
+  }
+
+  function logSalaryNow() {
+    var curYm = monthKey();
+    if (hasSalaryForMonth(curYm) || state.salaryConfig.lastLoggedMonth === curYm) {
+      showToast('Chill bro, you already got paid this month! One salary per month only 💸', '#FACC15');
+      renderStash();
+      return;
+    }
+    var amt = parseFloat(document.getElementById('sal-amount').value) || Number(state.salaryConfig.amount) || 0;
+    if (amt <= 0) {
+      showToast('Set your base salary first!', '#FB7185');
+      return;
+    }
+    state.salaryConfig.amount = amt;
+    state.salaryConfig.lastLoggedMonth = curYm;
+    state.transactions.unshift({
+      id: uid('tx'),
+      type: 'income',
+      amount: amt,
+      category: 'Salary',
+      date: todayISO(),
+      note: 'Monthly Salary (' + formatMonthLabel(curYm) + ')',
+      createdAt: Date.now()
+    });
+    saveData();
+    renderSpend();
+    renderStash();
+    burstConfetti();
+    showToast('Payday hit! ' + fmtINR(amt) + ' locked in 🤑', '#A3E635');
+  }
+
+  function saveInvAmount() {
+    var name = document.getElementById('inv-name').value.trim();
+    var assetType = document.getElementById('inv-type').value;
+    var invested = parseFloat(document.getElementById('inv-total-invested').value);
+    var curRaw = document.getElementById('inv-total-current').value;
+    var currentVal = curRaw !== '' ? parseFloat(curRaw) : invested;
+    var sip = parseFloat(document.getElementById('inv-monthly-sip').value) || 0;
+    var sipDay = Math.min(31, Math.max(1, parseInt(document.getElementById('inv-sip-day').value, 10) || 1));
+    var date = document.getElementById('inv-date-amount').value || todayISO();
+
+    if (!name || !invested || invested <= 0) {
+      showToast('Add asset name & invested amount! 📈', '#FB7185');
+      return;
+    }
+    state.invEntries.unshift({
+      id: uid('inv'),
+      mode: 'amount',
+      name: name,
+      assetType: assetType,
+      invested: invested,
+      current: currentVal,
+      qty: 0,
+      buyPrice: 0,
+      currentPrice: 0,
+      monthlySip: sip,
+      sipDay: sipDay,
+      date: date,
+      createdAt: Date.now()
+    });
+    saveData();
+    document.getElementById('inv-total-invested').value = '';
+    document.getElementById('inv-total-current').value = '';
+    document.getElementById('inv-monthly-sip').value = '';
+    state.expandedAssets[name.toLowerCase()] = true;
+    renderStash();
+    if (sip > 0) burstConfetti();
+    showToast(sip > 0 ? 'Saved ' + name + ' + SIP ' + fmtINR(sip) + '/mo! 🚀' : 'Saved ' + name + '!', '#38BDF8');
+  }
+
+  function saveInvLot() {
+    var name = document.getElementById('inv-name').value.trim();
+    var assetType = document.getElementById('inv-type').value;
+    var qty = parseFloat(document.getElementById('inv-qty').value);
+    var buyPrice = parseFloat(document.getElementById('inv-buy-price').value);
+    var curRaw = document.getElementById('inv-cur-price').value;
+    var curPrice = curRaw !== '' ? parseFloat(curRaw) : buyPrice;
+    var date = document.getElementById('inv-date-lot').value || todayISO();
+
+    if (!name || !qty || qty <= 0 || !buyPrice || buyPrice <= 0) {
+      showToast('Enter name, units & buy price! 📈', '#FB7185');
+      return;
+    }
+    state.invEntries.unshift({
+      id: uid('inv'),
+      mode: 'lot',
+      name: name,
+      assetType: assetType,
+      invested: qty * buyPrice,
+      current: qty * curPrice,
+      qty: qty,
+      buyPrice: buyPrice,
+      currentPrice: curPrice,
+      monthlySip: 0,
+      sipDay: 1,
+      date: date,
+      createdAt: Date.now()
+    });
+    saveData();
+    document.getElementById('inv-qty').value = '';
+    document.getElementById('inv-buy-price').value = '';
+    document.getElementById('inv-cur-price').value = '';
+    updateLotPreview();
+    state.expandedAssets[name.toLowerCase()] = true;
+    renderStash();
+    showToast('Added ' + qty + ' units of ' + name + ' 🚀', '#38BDF8');
+  }
+
+  function saveIou() {
+    var friend = document.getElementById('iou-friend').value.trim();
+    var amount = parseFloat(document.getElementById('iou-amount').value);
+    var note = document.getElementById('iou-note').value.trim();
+    var date = document.getElementById('iou-date').value || todayISO();
+    if (!friend || !amount || amount <= 0) {
+      showToast('Enter friend name & amount! 🤝', '#FB7185');
+      return;
+    }
+    state.ious.unshift({
+      id: uid('iou'),
+      friend: friend,
+      amount: amount,
+      note: note,
+      date: date,
+      status: 'pending',
+      createdAt: Date.now()
+    });
+    saveData();
+    document.getElementById('iou-friend').value = '';
+    document.getElementById('iou-amount').value = '';
+    document.getElementById('iou-note').value = '';
+    renderStash();
+    showToast(pick(REPLIES.iou), '#FACC15');
+  }
+
+  function saveSaving() {
+    var name = document.getElementById('sav-name').value.trim();
+    var type = document.getElementById('sav-type').value;
+    var balance = parseFloat(document.getElementById('sav-balance').value);
+    var note = document.getElementById('sav-note').value.trim();
+    if (!name || isNaN(balance) || balance < 0) {
+      showToast('Enter account name & valid balance! 🏦', '#FB7185');
+      return;
+    }
+    state.savings.unshift({
+      id: uid('sav'),
+      name: name,
+      type: type,
+      balance: balance,
+      note: note,
+      date: todayISO(),
+      createdAt: Date.now()
+    });
+    saveData();
+    document.getElementById('sav-name').value = '';
+    document.getElementById('sav-balance').value = '';
+    document.getElementById('sav-note').value = '';
+    renderStash();
+    burstConfetti();
+    showToast('Savings source added! Quiet wealth unlocked 🏦', '#A3E635');
+  }
+
+  function saveLoan() {
+    var lender = document.getElementById('loan-lender').value.trim();
+    var type = document.getElementById('loan-type').value;
+    var balance = parseFloat(document.getElementById('loan-balance').value);
+    var emi = parseFloat(document.getElementById('loan-emi').value) || 0;
+    var dueDay = Math.min(31, Math.max(1, parseInt(document.getElementById('loan-due').value, 10) || 1));
+    var rate = parseFloat(document.getElementById('loan-rate').value) || 0;
+    var date = document.getElementById('loan-date').value || todayISO();
+    if (!lender || !balance || balance <= 0) {
+      showToast('Enter lender name & remaining amount! 💳', '#FB7185');
+      return;
+    }
+    state.loans.unshift({
+      id: uid('ln'),
+      lender: lender,
+      type: type,
+      balance: balance,
+      original: balance,
+      emi: emi,
+      dueDay: dueDay,
+      rate: rate,
+      date: date,
+      createdAt: Date.now()
+    });
+    saveData();
+    document.getElementById('loan-lender').value = '';
+    document.getElementById('loan-balance').value = '';
+    document.getElementById('loan-emi').value = '';
+    document.getElementById('loan-rate').value = '';
+    renderStash();
+    showToast('Debt logged. We paying this off like a boss! 💪', '#FB7185');
+  }
+
+  function renderStash() {
+    var curYm = monthKey();
+    var salaryAlreadyLogged = hasSalaryForMonth(curYm);
+    if (!salaryAlreadyLogged && state.salaryConfig.lastLoggedMonth === curYm) {
+      state.salaryConfig.lastLoggedMonth = '';
+    }
+    var logSalBtn = document.getElementById('btn-log-salary');
+    var salNote = document.getElementById('salary-locked-note');
+    var sStatus = document.getElementById('salary-status');
+
+    if (state.salaryConfig.amount > 0) {
+      document.getElementById('sal-amount').value = state.salaryConfig.amount;
+      document.getElementById('sal-day').value = state.salaryConfig.payday || 1;
+    }
+
+    if (salaryAlreadyLogged) {
+      sStatus.textContent = 'Logged ✓';
+      sStatus.className = 'badge badge-lime';
+      logSalBtn.disabled = true;
+      logSalBtn.className = 'btn btn-ghost';
+      logSalBtn.textContent = 'Logged for ' + formatMonthLabel(curYm) + ' ✓';
+      salNote.classList.remove('hidden');
+    } else {
+      sStatus.textContent = state.salaryConfig.amount > 0 ? 'Ready to log' : 'Not set';
+      sStatus.className = state.salaryConfig.amount > 0 ? 'badge badge-lime' : 'badge';
+      logSalBtn.disabled = false;
+      logSalBtn.className = 'btn btn-lime';
+      logSalBtn.textContent = 'Log Salary ✨';
+      salNote.classList.add('hidden');
+    }
+
+    var groups = {};
+    var namesForList = {};
+    state.invEntries.forEach(function (e) {
+      var key = (e.name || 'Asset').trim().toLowerCase();
+      namesForList[key] = e.name;
+      if (!groups[key]) {
+        groups[key] = {
+          key: key,
+          name: e.name,
+          assetType: e.assetType || 'Stock',
+          invested: 0,
+          current: 0,
+          totalQty: 0,
+          lotCost: 0,
+          sipAmt: 0,
+          sipDay: 1,
+          entries: []
+        };
+      }
+      var g = groups[key];
+      g.invested += Number(e.invested) || 0;
+      g.current += Number(e.current) || 0;
+      if (e.mode === 'lot' && Number(e.qty) > 0) {
+        g.totalQty += Number(e.qty);
+        g.lotCost += Number(e.qty) * Number(e.buyPrice);
+      }
+      if (Number(e.monthlySip) > 0) {
+        g.sipAmt = Number(e.monthlySip);
+        g.sipDay = Number(e.sipDay) || 1;
+      }
+      g.entries.push(e);
+    });
+
+    var dl = document.getElementById('asset-datalist');
+    dl.innerHTML = '';
+    Object.keys(namesForList).forEach(function (k) {
+      var opt = document.createElement('option');
+      opt.value = namesForList[k];
+      dl.appendChild(opt);
+    });
+
+    var gKeys = Object.keys(groups);
+    var sipTotal = 0, sipCount = 0;
+    gKeys.forEach(function (k) {
+      if (groups[k].sipAmt > 0) { sipTotal += groups[k].sipAmt; sipCount++; }
+    });
+
+    var sipStrip = document.getElementById('sip-summary-strip');
+    if (sipCount > 0) {
+      sipStrip.classList.remove('hidden');
+      document.getElementById('sip-total-text').textContent = fmtINR(sipTotal) + '/mo';
+      document.getElementById('sip-count-badge').textContent = sipCount + (sipCount === 1 ? ' SIP' : ' SIPs');
+    } else {
+      sipStrip.classList.add('hidden');
+    }
+
+    document.getElementById('holdings-count').textContent = gKeys.length + (gKeys.length === 1 ? ' asset' : ' assets');
+    var hList = document.getElementById('holdings-list');
+    if (gKeys.length === 0) {
+      hList.innerHTML = '<div class="empty-state">No investments yet. Add your stocks or MF SIP above!</div>';
+    } else {
+      hList.innerHTML = '';
+      gKeys.forEach(function (k) {
+        var g = groups[k];
+        var gl = g.current - g.invested;
+        var pct = g.invested > 0 ? ((gl / g.invested) * 100).toFixed(1) : '0.0';
+        var avgBuy = g.totalQty > 0 ? g.lotCost / g.totalQty : 0;
+        var expanded = !!state.expandedAssets[k];
+
+        var card = document.createElement('div');
+        card.className = 'holding-card';
+        card.innerHTML =
+          '<div class="holding-top">' +
+            '<div style="min-width:0;">' +
+              '<div style="font-size:14px;font-weight:900;color:#fff;">' + esc(g.name) + '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;">' +
+                '<span class="badge badge-sky">' + esc(g.assetType) + '</span>' +
+                (g.sipAmt > 0 ? '<span class="badge badge-purple">SIP ' + fmtINR(g.sipAmt) + '/mo • Day ' + g.sipDay + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div style="text-align:right;flex-shrink:0;">' +
+              '<div class="num" style="font-size:14px;font-weight:900;color:#fff;">' + fmtINR(g.current) + '</div>' +
+              '<div class="num ' + (gl >= 0 ? 'c-lime' : 'c-coral') + '" style="font-size:11px;font-weight:800;">' + fmtINR(gl, true) + ' (' + (gl >= 0 ? '+' : '') + pct + '%)</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="font-size:11px;color:var(--muted);" class="num">' +
+            'Invested: <strong style="color:#fff;">' + fmtINR(g.invested) + '</strong>' +
+            (g.totalQty > 0 ? ' • Units: <strong style="color:#fff;">' + g.totalQty.toFixed(2).replace(/\.00$/, '') + '</strong> • Avg: <strong style="color:#fff;">' + fmtINR(avgBuy) + '</strong>' : '') +
+          '</div>' +
+          '<div class="holding-actions"></div>' +
+          (expanded ? '<div class="lot-drawer"></div>' : '');
+
+        var actions = card.querySelector('.holding-actions');
+        if (g.sipAmt > 0) {
+          var sipBtn = document.createElement('button');
+          sipBtn.type = 'button';
+          sipBtn.className = 'btn btn-lime btn-sm';
+          sipBtn.textContent = 'Log SIP +' + fmtINR(g.sipAmt);
+          sipBtn.addEventListener('click', function () {
+            state.invEntries.unshift({
+              id: uid('inv'),
+              mode: 'amount',
+              name: g.name,
+              assetType: g.assetType,
+              invested: g.sipAmt,
+              current: g.sipAmt,
+              qty: 0,
+              buyPrice: 0,
+              currentPrice: 0,
+              monthlySip: 0,
+              sipDay: g.sipDay,
+              date: todayISO(),
+              createdAt: Date.now()
+            });
+            saveData();
+            renderStash();
+            burstConfetti();
+            showToast(pick(REPLIES.sip), '#A3E635');
+          });
+          actions.appendChild(sipBtn);
+        }
+
+        var addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'btn btn-dark btn-sm';
+        addBtn.textContent = '+ Add Lot';
+        addBtn.addEventListener('click', function () {
+          document.getElementById('inv-name').value = g.name;
+          document.getElementById('inv-type').value = g.assetType;
+          setInvMode('lot');
+          document.getElementById('inv-qty').focus();
+          showToast('Pre-filled ' + g.name + '!', '#38BDF8');
+        });
+        actions.appendChild(addBtn);
+
+        var togBtn = document.createElement('button');
+        togBtn.type = 'button';
+        togBtn.className = 'btn btn-ghost btn-sm';
+        togBtn.textContent = (expanded ? 'Hide Lots ▲' : 'Show Lots ▼') + ' (' + g.entries.length + ')';
+        togBtn.addEventListener('click', function () {
+          state.expandedAssets[k] = !expanded;
+          renderStash();
+        });
+        actions.appendChild(togBtn);
+
+        if (expanded) {
+          var drawer = card.querySelector('.lot-drawer');
+          g.entries.forEach(function (ent) {
+            var dRow = document.createElement('div');
+            dRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:4px 0;';
+            var desc = ent.mode === 'lot'
+              ? (ent.qty + ' units @ ' + fmtINR(ent.buyPrice))
+              : ('Amount entry' + (ent.monthlySip > 0 ? ' • SIP ' + fmtINR(ent.monthlySip) + '/mo' : ''));
+            dRow.innerHTML =
+              '<span class="c-muted">' + fmtShort(ent.date) + ' — <strong style="color:#fff;">' + esc(desc) + '</strong></span>' +
+              '<div style="display:flex;align-items:center;gap:6px;"><span class="num c-sky">' + fmtINR(ent.invested) + '</span><button type="button" class="del-btn" style="width:22px;height:22px;font-size:12px;">×</button></div>';
+            dRow.querySelector('.del-btn').addEventListener('click', function () {
+              state.invEntries = state.invEntries.filter(function (x) { return x.id !== ent.id; });
+              saveData();
+              renderStash();
+              showToast('Lot deleted.', '#A78BFA');
+            });
+            drawer.appendChild(dRow);
+          });
+        }
+        hList.appendChild(card);
+      });
+    }
+
+    var pendingSum = 0;
+    state.ious.forEach(function (x) { if (x.status === 'pending') pendingSum += Number(x.amount) || 0; });
+    document.getElementById('iou-pending-badge').textContent = fmtINR(pendingSum) + ' out';
+    document.getElementById('iou-count').textContent = state.ious.length + ' items';
+
+    var iouList = document.getElementById('iou-list');
+    if (state.ious.length === 0) {
+      iouList.innerHTML = '<div class="empty-state">Nobody owes you money right now. Rare W.</div>';
+    } else {
+      iouList.innerHTML = '';
+      state.ious.forEach(function (item) {
+        var isDone = item.status === 'repaid';
+        var row = document.createElement('div');
+        row.className = 'list-item';
+        row.innerHTML =
+          '<div class="item-left">' +
+            '<p class="item-title">' + esc(item.friend) + (item.note ? ' — ' + esc(item.note) : '') + '</p>' +
+            '<p class="item-meta"><span class="badge ' + (isDone ? 'badge-lime' : 'badge-yellow') + '">' + (isDone ? 'Repaid ✅' : 'Pending') + '</span><span>' + fmtShort(item.date) + '</span></p>' +
+          '</div>' +
+          '<div class="item-right">' +
+            '<strong class="num ' + (isDone ? 'c-lime' : 'c-yellow') + '">' + fmtINR(item.amount) + '</strong>' +
+            (!isDone ? '<button type="button" class="btn btn-lime btn-sm repay-btn">Repaid ✅</button>' : '') +
+            '<button type="button" class="del-btn">×</button>' +
+          '</div>';
+        var rb = row.querySelector('.repay-btn');
+        if (rb) {
+          rb.addEventListener('click', function () {
+            item.status = 'repaid';
+            state.transactions.unshift({
+              id: uid('tx'),
+              type: 'income',
+              amount: item.amount,
+              category: 'Misc',
+              date: todayISO(),
+              note: item.friend + ' repaid IOU',
+              createdAt: Date.now()
+            });
+            saveData();
+            renderStash();
+            burstConfetti();
+            showToast(pick(REPLIES.repaid), '#A3E635');
+          });
+        }
+        row.querySelector('.del-btn').addEventListener('click', function () {
+          state.ious = state.ious.filter(function (x) { return x.id !== item.id; });
+          saveData();
+          renderStash();
+          showToast('IOU removed.', '#A78BFA');
+        });
+        iouList.appendChild(row);
+      });
+    }
+
+    // Savings Sources
+    var savTotal = 0;
+    state.savings.forEach(function (s) { savTotal += Number(s.balance) || 0; });
+    document.getElementById('sav-total-badge').textContent = fmtINR(savTotal) + ' saved';
+    document.getElementById('sav-count').textContent = state.savings.length + (state.savings.length === 1 ? ' source' : ' sources');
+
+    var savList = document.getElementById('sav-list');
+    if (state.savings.length === 0) {
+      savList.innerHTML = '<div class="empty-state">No savings sources added yet. Track your banks, FDs &amp; cash!</div>';
+    } else {
+      savList.innerHTML = '';
+      state.savings.forEach(function (s) {
+        var card = document.createElement('div');
+        card.className = 'holding-card';
+        card.innerHTML =
+          '<div class="holding-top">' +
+            '<div style="min-width:0;">' +
+              '<div style="font-size:14px;font-weight:900;color:#fff;">' + esc(s.name) + '</div>' +
+              '<div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;">' +
+                '<span class="badge badge-lime">' + esc(s.type) + '</span>' +
+                (s.note ? '<span class="badge">' + esc(s.note) + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div style="text-align:right;flex-shrink:0;">' +
+              '<div class="num c-lime" style="font-size:15px;font-weight:900;">' + fmtINR(s.balance) + '</div>' +
+              '<div style="font-size:10px;color:var(--muted);">Updated ' + fmtShort(s.date) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="holding-actions" style="margin-top:2px;">' +
+            '<input type="number" inputmode="decimal" class="sav-upd-inp" placeholder="New balance (₹)" style="height:34px;font-size:12px;flex:1;min-width:110px;" />' +
+            '<button type="button" class="btn btn-lime btn-sm sav-upd-btn">Update</button>' +
+            '<button type="button" class="del-btn" aria-label="Delete savings">×</button>' +
+          '</div>';
+        card.querySelector('.sav-upd-btn').addEventListener('click', function () {
+          var nv = parseFloat(card.querySelector('.sav-upd-inp').value);
+          if (isNaN(nv) || nv < 0) {
+            showToast('Enter a valid balance to update!', '#FB7185');
+            return;
+          }
+          s.balance = nv;
+          s.date = todayISO();
+          saveData();
+          renderStash();
+          showToast(s.name + ' updated to ' + fmtINR(nv) + ' ✨', '#A3E635');
+        });
+        card.querySelector('.del-btn').addEventListener('click', function () {
+          state.savings = state.savings.filter(function (x) { return x.id !== s.id; });
+          saveData();
+          renderStash();
+          showToast('Savings source deleted.', '#A78BFA');
+        });
+        savList.appendChild(card);
+      });
+    }
+
+    // Loans & Debts
+    var loanTotal = 0;
+    state.loans.forEach(function (l) { loanTotal += Math.max(0, Number(l.balance) || 0); });
+    document.getElementById('loan-total-badge').textContent = fmtINR(loanTotal) + ' owed';
+    document.getElementById('loan-count').textContent = state.loans.length + (state.loans.length === 1 ? ' loan' : ' loans');
+
+    var loanList = document.getElementById('loan-list');
+    if (state.loans.length === 0) {
+      loanList.innerHTML = '<div class="empty-state">Zero loans logged. Debt-free energy ✨</div>';
+    } else {
+      loanList.innerHTML = '';
+      state.loans.forEach(function (l) {
+        var isPaid = (Number(l.balance) || 0) <= 0;
+        var card = document.createElement('div');
+        card.className = 'holding-card';
+        card.innerHTML =
+          '<div class="holding-top">' +
+            '<div style="min-width:0;">' +
+              '<div style="font-size:14px;font-weight:900;color:#fff;">' + esc(l.lender) + '</div>' +
+              '<div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;">' +
+                '<span class="badge ' + (isPaid ? 'badge-lime' : 'badge-coral') + '">' + (isPaid ? 'Paid Off ✅' : esc(l.type)) + '</span>' +
+                (l.emi > 0 ? '<span class="badge badge-yellow">EMI ' + fmtINR(l.emi) + '/mo • Day ' + (l.dueDay || 1) + '</span>' : '') +
+                (l.rate > 0 ? '<span class="badge">' + l.rate + '% APR</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div style="text-align:right;flex-shrink:0;">' +
+              '<div class="num ' + (isPaid ? 'c-lime' : 'c-coral') + '" style="font-size:15px;font-weight:900;">' + fmtINR(l.balance) + '</div>' +
+              '<div style="font-size:10px;color:var(--muted);">remaining</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="holding-actions" style="margin-top:2px;">' +
+            (!isPaid ? '<input type="number" inputmode="decimal" class="loan-pay-inp" placeholder="' + (l.emi > 0 ? 'Pay ' + l.emi : 'Payment ₹') + '" style="height:34px;font-size:12px;flex:1;min-width:100px;" />' : '') +
+            (!isPaid ? '<button type="button" class="btn btn-coral btn-sm loan-pay-btn">' + (l.emi > 0 ? 'Pay EMI' : 'Log Payment') + '</button>' : '') +
+            '<button type="button" class="del-btn" aria-label="Delete loan">×</button>' +
+          '</div>';
+
+        var payBtn = card.querySelector('.loan-pay-btn');
+        if (payBtn) {
+          payBtn.addEventListener('click', function () {
+            var rawVal = card.querySelector('.loan-pay-inp').value;
+            var payAmt = rawVal !== '' ? parseFloat(rawVal) : (Number(l.emi) || 0);
+            if (!payAmt || payAmt <= 0) {
+              showToast('Enter a valid payment amount!', '#FB7185');
+              return;
+            }
+            l.balance = Math.max(0, (Number(l.balance) || 0) - payAmt);
+            l.date = todayISO();
+            state.transactions.unshift({
+              id: uid('tx'),
+              type: 'expense',
+              amount: payAmt,
+              category: 'Bills',
+              date: todayISO(),
+              note: 'Loan/EMI: ' + l.lender,
+              createdAt: Date.now()
+            });
+            saveData();
+            renderSpend();
+            renderStash();
+            if (l.balance === 0) {
+              burstConfetti();
+              showToast(l.lender + ' PAID OFF! Debt-free legend! 🎉', '#A3E635');
+            } else {
+              showToast('Paid ' + fmtINR(payAmt) + ' toward ' + l.lender + ' 💪', '#38BDF8');
+            }
+          });
+        }
+        card.querySelector('.del-btn').addEventListener('click', function () {
+          state.loans = state.loans.filter(function (x) { return x.id !== l.id; });
+          saveData();
+          renderStash();
+          showToast('Loan removed.', '#A78BFA');
+        });
+        loanList.appendChild(card);
+      });
+    }
+  }
+
+  // ---------- VIBE (DASHBOARD) ----------
+  function dateMatchesTf(dateStr, tf) {
+    if (!dateStr) return false;
+    var now = new Date();
+    var tStr = todayISO();
+    if (tf === 'day') return dateStr === tStr;
+    if (tf === 'week') {
+      var start = new Date(now);
+      start.setDate(now.getDate() - 6);
+      var sStr = start.getFullYear() + '-' + String(start.getMonth() + 1).padStart(2, '0') + '-' + String(start.getDate()).padStart(2, '0');
+      return dateStr >= sStr && dateStr <= tStr;
+    }
+    if (tf === 'month') {
+      return dateStr.indexOf(monthKey()) === 0;
+    }
+    return dateStr.indexOf(String(now.getFullYear())) === 0;
+  }
+
+  function renderSvgChart(profitTotal, lossTotal) {
+    var svg = document.getElementById('pnl-svg');
+    if (!svg) return;
+    var maxVal = Math.max(profitTotal, lossTotal, 100);
+    var maxH = 98;
+    var pH = Math.max(4, Math.round((profitTotal / maxVal) * maxH));
+    var lH = Math.max(4, Math.round((lossTotal / maxVal) * maxH));
+    var baseY = 122;
+
+    svg.innerHTML =
+      '<line x1="28" y1="' + baseY + '" x2="332" y2="' + baseY + '" stroke="#2E234A" stroke-width="2" />' +
+      '<rect x="75" y="' + (baseY - pH) + '" width="76" height="' + pH + '" rx="12" fill="#A3E635" stroke="#000" stroke-width="2" />' +
+      '<text x="113" y="' + (baseY - pH - 8) + '" text-anchor="middle" fill="#A3E635" font-size="12" font-weight="900">' + fmtINR(profitTotal) + '</text>' +
+      '<text x="113" y="142" text-anchor="middle" fill="#A197BD" font-size="11" font-weight="800">IN / PROFIT</text>' +
+      '<rect x="209" y="' + (baseY - lH) + '" width="76" height="' + lH + '" rx="12" fill="#FB7185" stroke="#000" stroke-width="2" />' +
+      '<text x="247" y="' + (baseY - lH - 8) + '" text-anchor="middle" fill="#FB7185" font-size="12" font-weight="900">' + fmtINR(lossTotal) + '</text>' +
+      '<text x="247" y="142" text-anchor="middle" fill="#A197BD" font-size="11" font-weight="800">OUT / LOSS</text>';
+  }
+
+  function renderVibe() {
+    var tf = state.timeframe;
+    var tfBtns = document.querySelectorAll('.tf-btn');
+    for (var i = 0; i < tfBtns.length; i++) {
+      var act = tfBtns[i].getAttribute('data-tf') === tf;
+      tfBtns[i].className = 'btn btn-sm tf-btn ' + (act ? 'btn-lime' : 'btn-ghost');
+      tfBtns[i].style.width = '100%';
+    }
+
+    var pIn = 0, pOut = 0, rWin = 0, rLoss = 0, wins = 0, losses = 0;
+    state.transactions.forEach(function (t) {
+      if (!dateMatchesTf(t.date, tf)) return;
+      if (t.type === 'income') pIn += Number(t.amount) || 0;
+      else pOut += Number(t.amount) || 0;
+    });
+    state.riskEntries.forEach(function (r) {
+      if (!dateMatchesTf(r.date, tf)) return;
+      if (r.outcome === 'profit') { rWin += Number(r.amount) || 0; wins++; }
+      else { rLoss += Number(r.amount) || 0; losses++; }
+    });
+
+    var spendNet = pIn - pOut;
+    var riskNet = rWin - rLoss;
+    var combined = spendNet + riskNet;
+    var rCount = wins + losses;
+    var winRate = rCount ? Math.round((wins / rCount) * 100) : 0;
+
+    var labels = { day: "Today's", week: 'Last 7 Days', month: 'This Month', year: 'This Year' };
+    document.getElementById('hero-eyebrow').textContent = labels[tf] + ' Combined Vibe';
+    document.getElementById('hero-val').textContent = fmtINR(combined, true);
+    var hero = document.getElementById('hero-mood-card');
+    var roast = document.getElementById('hero-roast');
+    if (combined > 2000) {
+      hero.style.background = '#A3E635';
+      roast.textContent = 'Main character energy. The bag is UP big 🚀';
+    } else if (combined > 0) {
+      hero.style.background = '#38BDF8';
+      roast.textContent = 'Green is green. Keep stacking quietly ✨';
+    } else if (combined === 0) {
+      hero.style.background = '#A78BFA';
+      roast.textContent = 'Flatline energy. Log a move bestie 🪙';
+    } else {
+      hero.style.background = '#FB7185';
+      roast.textContent = 'Down bad right now. Hide the debit card 😭';
+    }
+
+    document.getElementById('kpi-income').textContent = fmtINR(pIn);
+    document.getElementById('kpi-expense').textContent = fmtINR(pOut);
+    var kr = document.getElementById('kpi-risk');
+    kr.textContent = fmtINR(riskNet, true);
+    kr.style.color = riskNet > 0 ? 'var(--lime)' : (riskNet < 0 ? 'var(--coral)' : '#fff');
+    var kn = document.getElementById('kpi-net');
+    kn.textContent = fmtINR(combined, true);
+    kn.style.color = combined > 0 ? 'var(--lime)' : (combined < 0 ? 'var(--coral)' : '#fff');
+
+    document.getElementById('vibe-wr-badge').textContent = winRate + '%';
+    document.getElementById('vibe-wr-win-bar').style.width = (rCount ? winRate : 0) + '%';
+    document.getElementById('vibe-wr-loss-bar').style.width = (rCount ? (100 - winRate) : 0) + '%';
+    document.getElementById('vibe-wins').textContent = 'Wins: ' + wins;
+    document.getElementById('vibe-losses').textContent = 'Losses: ' + losses;
+    document.getElementById('vibe-total-risk').textContent = 'Total: ' + rCount;
+
+    renderSvgChart(pIn + rWin, pOut + rLoss);
+
+    var cashAll = 0;
+    state.transactions.forEach(function (t) {
+      cashAll += t.type === 'income' ? (Number(t.amount) || 0) : -(Number(t.amount) || 0);
+    });
+    state.riskEntries.forEach(function (r) {
+      cashAll += r.outcome === 'profit' ? (Number(r.amount) || 0) : -(Number(r.amount) || 0);
+    });
+    var invAll = 0;
+    state.invEntries.forEach(function (e) { invAll += Number(e.current) || 0; });
+    var iouAll = 0;
+    state.ious.forEach(function (i) { if (i.status === 'pending') iouAll += Number(i.amount) || 0; });
+    var savAll = 0;
+    state.savings.forEach(function (s) { savAll += Number(s.balance) || 0; });
+    var debtAll = 0;
+    state.loans.forEach(function (l) { debtAll += Math.max(0, Number(l.balance) || 0); });
+
+    var netWorth = (cashAll + savAll + invAll + iouAll) - debtAll;
+    document.getElementById('nw-total').textContent = fmtINR(netWorth, netWorth < 0);
+    document.getElementById('nw-cash').textContent = fmtINR(cashAll);
+    document.getElementById('nw-sav').textContent = fmtINR(savAll);
+    document.getElementById('nw-inv').textContent = fmtINR(invAll);
+    document.getElementById('nw-iou').textContent = fmtINR(iouAll);
+    document.getElementById('nw-debt').textContent = fmtINR(debtAll);
+
+    var posCash = Math.max(0, cashAll);
+    var barSum = posCash + savAll + invAll + iouAll + debtAll;
+    if (barSum > 0) {
+      document.getElementById('nw-bar-cash').style.width = ((posCash / barSum) * 100) + '%';
+      document.getElementById('nw-bar-sav').style.width = ((savAll / barSum) * 100) + '%';
+      document.getElementById('nw-bar-inv').style.width = ((invAll / barSum) * 100) + '%';
+      document.getElementById('nw-bar-iou').style.width = ((iouAll / barSum) * 100) + '%';
+      document.getElementById('nw-bar-debt').style.width = ((debtAll / barSum) * 100) + '%';
+    } else {
+      document.getElementById('nw-bar-cash').style.width = '20%';
+      document.getElementById('nw-bar-sav').style.width = '20%';
+      document.getElementById('nw-bar-inv').style.width = '20%';
+      document.getElementById('nw-bar-iou').style.width = '20%';
+      document.getElementById('nw-bar-debt').style.width = '20%';
+    }
+
+    var events = [];
+    state.transactions.forEach(function (t) {
+      events.push({ date: t.date, ts: t.createdAt || 0, tag: t.category, color: t.type === 'income' ? 'badge-lime' : 'badge-coral', title: t.note || t.category, amt: (t.type === 'income' ? '+' : '-') + fmtINR(t.amount), cls: t.type === 'income' ? 'c-lime' : 'c-coral' });
+    });
+    state.riskEntries.forEach(function (r) {
+      events.push({ date: r.date, ts: r.createdAt || 0, tag: r.category, color: r.category === 'trading' ? 'badge-sky' : 'badge-purple', title: r.note || r.category, amt: (r.outcome === 'profit' ? '+' : '-') + fmtINR(r.amount), cls: r.outcome === 'profit' ? 'c-lime' : 'c-coral' });
+    });
+    state.invEntries.forEach(function (e) {
+      events.push({ date: e.date, ts: e.createdAt || 0, tag: 'Invest', color: 'badge-sky', title: e.name, amt: fmtINR(e.invested), cls: 'c-sky' });
+    });
+    state.ious.forEach(function (i) {
+      events.push({ date: i.date, ts: i.createdAt || 0, tag: 'IOU', color: 'badge-yellow', title: i.friend + (i.note ? ' — ' + i.note : ''), amt: fmtINR(i.amount), cls: 'c-yellow' });
+    });
+    state.savings.forEach(function (s) {
+      events.push({ date: s.date, ts: s.createdAt || 0, tag: 'Savings', color: 'badge-lime', title: s.name + ' (' + s.type + ')', amt: fmtINR(s.balance), cls: 'c-lime' });
+    });
+    state.loans.forEach(function (l) {
+      events.push({ date: l.date, ts: l.createdAt || 0, tag: 'Loan', color: 'badge-coral', title: l.lender + ' (' + l.type + ')', amt: fmtINR(l.balance), cls: 'c-coral' });
+    });
+    events.sort(function (a, b) {
+      if (b.date !== a.date) return b.date.localeCompare(a.date);
+      return b.ts - a.ts;
+    });
+
+    document.getElementById('feed-count').textContent = events.length + ' events';
+    var feed = document.getElementById('daily-feed');
+    if (events.length === 0) {
+      feed.innerHTML = '<div class="empty-state">Feed is empty. Hit "Load Demo Data" below to preview!</div>';
+    } else {
+      feed.innerHTML = '';
+      events.slice(0, 25).forEach(function (ev) {
+        var row = document.createElement('div');
+        row.className = 'list-item';
+        row.innerHTML =
+          '<div class="item-left">' +
+            '<p class="item-title">' + esc(ev.title) + '</p>' +
+            '<p class="item-meta"><span class="badge ' + ev.color + '">' + esc(ev.tag) + '</span><span>' + fmtShort(ev.date) + '</span></p>' +
+          '</div>' +
+          '<strong class="num ' + ev.cls + '">' + ev.amt + '</strong>';
+        feed.appendChild(row);
+      });
+    }
+  }
+
+  // ---------- DEMO & BACKUP ----------
+  function loadDemoData() {
+    var t = todayISO();
+    var d1 = new Date(); d1.setDate(d1.getDate() - 1);
+    var yest = d1.getFullYear() + '-' + String(d1.getMonth() + 1).padStart(2, '0') + '-' + String(d1.getDate()).padStart(2, '0');
+
+    state.salaryConfig = { amount: 65000, payday: 1, lastLoggedMonth: monthKey() };
+    state.transactions = [
+      { id: uid('tx'), type: 'income', amount: 65000, category: 'Salary', date: yest, note: 'Monthly Salary', createdAt: Date.now() - 9000 },
+      { id: uid('tx'), type: 'expense', amount: 340, category: 'Food', date: t, note: 'Iced matcha & sandwich', createdAt: Date.now() - 5000 },
+      { id: uid('tx'), type: 'expense', amount: 220, category: 'Travel', date: t, note: 'Metro + auto', createdAt: Date.now() - 4000 }
+    ];
+    state.riskEntries = [
+      { id: uid('rk'), category: 'trading', outcome: 'profit', amount: 3200, date: t, note: 'Nifty 50 breakout scalp', createdAt: Date.now() - 3000 },
+      { id: uid('rk'), category: 'betting', outcome: 'loss', amount: 800, date: yest, note: 'Cricket over/under', createdAt: Date.now() - 2000 }
+    ];
+    state.invEntries = [
+      { id: uid('inv'), mode: 'amount', name: 'Parag Parikh Flexi Cap', assetType: 'Mutual Fund', invested: 50000, current: 58400, qty: 0, buyPrice: 0, currentPrice: 0, monthlySip: 5000, sipDay: 5, date: yest, createdAt: Date.now() - 8000 },
+      { id: uid('inv'), mode: 'lot', name: 'TCS', assetType: 'Stock', invested: 19000, current: 20600, qty: 5, buyPrice: 3800, currentPrice: 4120, monthlySip: 0, sipDay: 1, date: yest, createdAt: Date.now() - 7000 }
+    ];
+    state.ious = [
+      { id: uid('iou'), friend: 'Rohan', amount: 1500, note: 'Goa trip split', date: yest, status: 'pending', createdAt: Date.now() - 6000 }
+    ];
+    state.savings = [
+      { id: uid('sav'), name: 'HDFC Savings', type: 'Bank Account', balance: 35000, note: 'Primary account', date: t, createdAt: Date.now() - 5500 },
+      { id: uid('sav'), name: 'Emergency FD', type: 'FD/RD', balance: 50000, note: '7.1% interest', date: yest, createdAt: Date.now() - 5200 }
+    ];
+    state.loans = [
+      { id: uid('ln'), lender: 'Amit (Friend)', type: 'Personal (Friend/Family)', balance: 5000, original: 5000, emi: 0, dueDay: 1, rate: 0, date: yest, createdAt: Date.now() - 5100 },
+      { id: uid('ln'), lender: 'HDFC Personal Loan', type: 'Official (Bank/EMI)', balance: 45000, original: 50000, emi: 4500, dueDay: 5, rate: 10.5, date: yest, createdAt: Date.now() - 5050 }
+    ];
+    saveData();
+    renderSpend(); renderRisk(); renderStash(); renderVibe();
+    burstConfetti();
+    showToast('Demo data loaded! Vibe check passed ✨', '#A3E635');
+  }
+
+  function buildBackupObject() {
+    return {
+      app: 'BagCheck',
+      exportedAt: new Date().toISOString(),
+      transactions: state.transactions,
+      riskEntries: state.riskEntries,
+      salaryConfig: state.salaryConfig,
+      invEntries: state.invEntries,
+      ious: state.ious,
+      savings: state.savings,
+      loans: state.loans
+    };
+  }
+
+  function restoreFromObject(parsed) {
+    state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
+    state.riskEntries = Array.isArray(parsed.riskEntries) ? parsed.riskEntries : [];
+    state.salaryConfig = parsed.salaryConfig || { amount: 0, payday: 1, lastLoggedMonth: '' };
+    state.invEntries = Array.isArray(parsed.invEntries) ? parsed.invEntries : [];
+    state.ious = Array.isArray(parsed.ious) ? parsed.ious : [];
+    state.savings = Array.isArray(parsed.savings) ? parsed.savings : [];
+    state.loans = Array.isArray(parsed.loans) ? parsed.loans : [];
+    saveData();
+    renderSpend(); renderRisk(); renderStash(); renderVibe();
+  }
+
+  function exportJson() {
+    var blob = new Blob([JSON.stringify(buildBackupObject(), null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'bagcheck-backup-' + todayISO() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('JSON backup exported! 💾', '#38BDF8');
+  }
+
+  function copyBackupCode() {
+    var code = JSON.stringify(buildBackupObject());
+    var ta = document.createElement('textarea');
+    ta.value = code;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('Backup code copied! Paste in Notes 📝', '#38BDF8');
+    } catch (e) {
+      document.getElementById('backup-paste-box').classList.remove('hidden');
+      document.getElementById('backup-code-input').value = code;
+      showToast('Select & copy code from box below!', '#FACC15');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function nukeAllData() {
+    state.transactions = [];
+    state.riskEntries = [];
+    state.salaryConfig = { amount: 0, payday: 1, lastLoggedMonth: '' };
+    state.invEntries = [];
+    state.ious = [];
+    state.savings = [];
+    state.loans = [];
+    saveData();
+    renderSpend(); renderRisk(); renderStash(); renderVibe();
+    showToast('All data cleared. Fresh start! 💣', '#FB7185');
+  }
+
+  // ---------- INIT (SAFE TRY/CATCH) ----------
+  function init() {
+    try {
+      var t = todayISO();
+      ['tx-date', 'tb-date', 'inv-date-amount', 'inv-date-lot', 'iou-date', 'loan-date'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.value = t;
+      });
+      var hd = document.getElementById('header-date');
+      if (hd) hd.textContent = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+
+      loadData();
+      renderCategoryPills();
+
+      // Wire Bottom Navigation FIRST so tabs always work
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      // Quick-add amount chips
+      document.querySelectorAll('[data-add-target]').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var inp = document.getElementById(chip.getAttribute('data-add-target'));
+          if (!inp) return;
+          var add = parseFloat(chip.getAttribute('data-add-val')) || 0;
+          inp.value = (parseFloat(inp.value) || 0) + add;
+        });
+      });
+
+      // Spend listeners
+      document.getElementById('btn-tx-expense').addEventListener('click', function () { setTxType('expense'); });
+      document.getElementById('btn-tx-income').addEventListener('click', function () { setTxType('income'); });
+      document.getElementById('btn-save-tx').addEventListener('click', saveTx);
+
+      // Risk listeners
+      document.getElementById('btn-tb-trading').addEventListener('click', function () { setTbCategory('trading'); });
+      document.getElementById('btn-tb-betting').addEventListener('click', function () { setTbCategory('betting'); });
+      document.getElementById('btn-tb-profit').addEventListener('click', function () { setTbOutcome('profit'); });
+      document.getElementById('btn-tb-loss').addEventListener('click', function () { setTbOutcome('loss'); });
+      document.getElementById('btn-save-risk').addEventListener('click', saveRisk);
+
+      // Stash listeners
+      document.getElementById('btn-save-salary').addEventListener('click', saveSalarySetup);
+      document.getElementById('btn-log-salary').addEventListener('click', logSalaryNow);
+      document.getElementById('btn-inv-mode-amount').addEventListener('click', function () { setInvMode('amount'); });
+      document.getElementById('btn-inv-mode-lot').addEventListener('click', function () { setInvMode('lot'); });
+      document.getElementById('inv-qty').addEventListener('input', updateLotPreview);
+      document.getElementById('inv-buy-price').addEventListener('input', updateLotPreview);
+      document.getElementById('btn-save-inv-amount').addEventListener('click', saveInvAmount);
+      document.getElementById('btn-save-inv-lot').addEventListener('click', saveInvLot);
+      document.getElementById('btn-save-iou').addEventListener('click', saveIou);
+      document.getElementById('btn-save-saving').addEventListener('click', saveSaving);
+      document.getElementById('btn-save-loan').addEventListener('click', saveLoan);
+
+      // Vibe timeframe listeners
+      document.querySelectorAll('.tf-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.timeframe = btn.getAttribute('data-tf');
+          renderVibe();
+        });
+      });
+
+      // Backup listeners
+      document.getElementById('btn-demo').addEventListener('click', loadDemoData);
+      document.getElementById('btn-export').addEventListener('click', exportJson);
+      document.getElementById('btn-copy-code').addEventListener('click', copyBackupCode);
+      document.getElementById('btn-paste-code').addEventListener('click', function () {
+        document.getElementById('backup-paste-box').classList.toggle('hidden');
+      });
+      document.getElementById('btn-apply-paste').addEventListener('click', function () {
+        try {
+          var parsed = JSON.parse(document.getElementById('backup-code-input').value.trim());
+          restoreFromObject(parsed);
+          document.getElementById('backup-paste-box').classList.add('hidden');
+          document.getElementById('backup-code-input').value = '';
+          showToast('Restored from backup code! 🎉', '#A3E635');
+        } catch (err) {
+          showToast('Invalid backup JSON code.', '#FB7185');
+        }
+      });
+      document.getElementById('btn-import').addEventListener('click', function () {
+        document.getElementById('import-file-input').click();
+      });
+      document.getElementById('import-file-input').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            restoreFromObject(JSON.parse(ev.target.result));
+            showToast('Backup imported! 🎉', '#A3E635');
+          } catch (err) {
+            showToast('Invalid JSON file.', '#FB7185');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById('btn-nuke').addEventListener('click', nukeAllData);
+
+      switchTab('spend');
+    } catch (err) {
+      showToast('App started with safe mode.', '#FB7185');
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
